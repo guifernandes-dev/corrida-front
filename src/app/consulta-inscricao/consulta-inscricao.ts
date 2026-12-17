@@ -1,24 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Inscricao, Api } from './api';
+import { inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 
-type Inscricao = {
-  protocolo: string;
-  modalidade: string;
-  situacao: 'Confirmada' | 'Pendente';
-};
-
-const INSCRICOES: Record<string, Inscricao> = {
-  'CORRIDA-001': {
-    protocolo: 'CORRIDA-001',
-    modalidade: '10 km',
-    situacao: 'Confirmada',
-  },
-  'CORRIDA-002': {
-    protocolo: 'CORRIDA-002',
-    modalidade: '10 km',
-    situacao: 'Pendente',
-  },
-};
 
 @Component({
   selector: 'app-consulta-inscricao',
@@ -31,6 +16,7 @@ export class ConsultaInscricao {
   protocolo = '';
   resultado = signal<Inscricao | null>(null);
   mensagem = signal('');
+  api = inject(Api)
 
   consultar(): void {
     const codigo = this.protocolo.trim().toUpperCase();
@@ -42,12 +28,22 @@ export class ConsultaInscricao {
       return;
     }
 
-    const inscricao = INSCRICOES[codigo];
-    if (!Object.hasOwn(INSCRICOES, codigo) || !inscricao) {
-      this.mensagem.set('Não encontramos uma inscrição com esse protocolo.');
-      return;
-    }
+    this.api.getInscricao(codigo).subscribe({
+      next: (inscricao) => {
+        console.log(inscricao);
 
-    this.resultado.set(inscricao);
+        this.resultado.set(inscricao);
+      },
+      error: (erro: HttpErrorResponse) => {
+        const mensagem = erro.error?.error;
+        console.log(erro);
+        
+        this.mensagem.set(
+          typeof mensagem === 'string' && mensagem
+            ? mensagem
+            : 'Erro ao consultar a inscrição.'
+        );
+      }
+    });
   }
 }
