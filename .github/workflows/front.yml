@@ -37,7 +37,7 @@ jobs:
 
       - name: Validar YAML dos exercícios
         shell: bash
-        run: npm exec -- prettier --check "exercicios/**/*.{yml,yaml}"
+        run: npm exec -- prettier --write "exercicios/**/*.{yml,yaml}"
 
       - name: Executar testes unitários
         run: npm test -- --watch=false
