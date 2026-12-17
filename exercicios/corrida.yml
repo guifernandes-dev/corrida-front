@@ -1,8 +1,8 @@
 corrida:
-  nome: "Corrida"
+  nome: 'Corrida'
   distancia_km: 10
   inscricoes_abertas: true
   modalidades:
-    - "5 km"
-    - "10 km"
-    - "21 km"
+    - '5 km'
+    - '10 km'
+    - '21 km'

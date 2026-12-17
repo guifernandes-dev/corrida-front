@@ -37,12 +37,13 @@ jobs:
 
       - name: Validar YAML dos exercícios
         shell: bash
-        run: npm exec -- prettier --write "exercicios/**/*.{yml,yaml}"
+        run: npm exec -- prettier --check "exercicios/**/*.{yml,yaml}"
 
       - name: Executar testes unitários
         run: npm test -- --watch=false
 
       - name: Conferir o token do Sonar
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: bash
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -53,6 +54,7 @@ jobs:
           fi
 
       - name: Analisar código com SonarQube Cloud
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: SonarSource/sonarqube-scan-action@v8.3.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
